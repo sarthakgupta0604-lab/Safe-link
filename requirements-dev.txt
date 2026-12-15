@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest>=8.0
+pip-audit>=2.7      # optional: known-vulnerability scan used by scripts/self_test.py

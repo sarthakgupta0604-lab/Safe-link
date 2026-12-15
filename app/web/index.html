@@ -1,0 +1,178 @@
+﻿<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeLink - check before you click, scan or pay</title>
+  <meta name="description" content="Check links, photos, files, emails, SMS and call scripts for scams, hidden malware and UPI traps. Nothing is stored.">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <meta name="color-scheme" content="dark light">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/" aria-label="SafeLink home">
+        <img src="/logo.svg" alt="" width="34" height="34">
+        <span class="wordmark">Safe<span>Link</span></span>
+      </a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <span id="theme-label">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="status-strip" role="group" aria-label="Protection status">
+      <span class="pill" id="pill-backend" data-state="checking"><i class="dot"></i><span>Checking backend&hellip;</span></span>
+      <span class="pill" id="pill-retention" data-state="checking"><i class="dot"></i><span>Checking server&hellip;</span></span>
+      <span class="pill" id="pill-extension" data-state="off" title="Optional. Load the extension folder in Chrome or Edge, then open this page on port 8000."><i class="dot"></i><span>Extension: not detected</span></span>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Check it before you click, open, scan or pay.</h1>
+      <p>Paste a link, drop a photo or file, or paste a suspicious email, SMS or what a caller told you to do. SafeLink explains the risk in plain English. Nothing you check is saved.</p>
+    </section>
+
+    <section class="samples" aria-labelledby="samples-title">
+      <h2 id="samples-title">Test it with one click</h2>
+      <div class="sample-row">
+        <button type="button" class="sample" id="sample-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>
+          <span><strong>Suspicious link</strong><small>Fake bank KYC address</small></span>
+        </button>
+        <button type="button" class="sample" id="sample-message">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+          <span><strong>Suspicious message</strong><small>Electricity disconnection SMS</small></span>
+        </button>
+        <button type="button" class="sample" id="sample-file">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v4h4M12 11v4m0 2.5v.1"/></svg>
+          <span><strong>Suspicious file</strong><small>Harmless mock &ldquo;wedding invitation&rdquo; APK</small></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="bench" aria-label="Workbench">
+      <div class="tabs" role="tablist" aria-label="What do you want to check?">
+        <button class="tab" role="tab" id="tab-link" aria-controls="panel-link" aria-selected="true" data-mode="link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>
+          <span>Link &amp; Proxy Check</span>
+        </button>
+        <button class="tab" role="tab" id="tab-media" aria-controls="panel-media" aria-selected="false" data-mode="media" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/></svg>
+          <span>Photo &amp; File Check</span>
+        </button>
+        <button class="tab" role="tab" id="tab-message" aria-controls="panel-message" aria-selected="false" data-mode="message" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+          <span>Email, SMS &amp; Call Script</span>
+        </button>
+      </div>
+
+      <div class="panel" id="panel-link" role="tabpanel" aria-labelledby="tab-link">
+        <form id="form-link" autocomplete="off">
+          <label class="field-label" for="link-input">Link to check</label>
+          <div class="input-row">
+            <input id="link-input" type="text" inputmode="url" spellcheck="false" maxlength="2048" placeholder="https://example.com/offer  or a redirect / proxy link" required>
+            <button class="btn primary" type="submit">Check link</button>
+          </div>
+          <div class="toggles" role="group" aria-label="Deep checks (slower, contact the site)">
+            <label class="check"><input type="checkbox" id="opt-expand"><span>Follow redirects</span></label>
+            <label class="check"><input type="checkbox" id="opt-whois"><span>Domain age (WHOIS)</span></label>
+            <label class="check"><input type="checkbox" id="opt-ssl"><span>SSL certificate</span></label>
+            <span class="hint">Off = instant, offline check of the address only.</span>
+          </div>
+          <div class="chips" aria-label="Try an example">
+            <span class="chips-label">Try:</span>
+            <button type="button" class="chip" data-example="https://accounts.google.com.security-session-check.example.com/signin/v2/identifier">Fake Google sign-in</button>
+            <button type="button" class="chip" data-example="https://xn--80ak6aa92e.example.com/">Look-alike letters</button>
+            <button type="button" class="chip" data-example="https://trusted.example/redirect?url=https://evil.example.org/login">Hidden redirect</button>
+            <button type="button" class="chip" data-example="https://example.com/help/support/official-verified-portal/update-upi-pin">UPI PIN page</button>
+            <button type="button" class="chip" data-example="https://example.com/out?u=http://169.254.169.254/latest/meta-data/">Hidden private address</button>
+            <button type="button" class="chip" data-example="https://www.python.org/">Normal site</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel" id="panel-media" role="tabpanel" aria-labelledby="tab-media" hidden>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a photo or file to check">
+          <input id="file-input" type="file" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <strong>Drop a photo or file here, or click to browse</strong>
+          <span>PNG, JPG, WebP, GIF, PDF, ZIP/APK or any attachment &middot; up to 5 MB &middot; checked in memory, never saved</span>
+        </div>
+        <div class="file-card" id="file-card" hidden>
+          <img id="file-thumb" alt="" width="56" height="56">
+          <div><strong id="file-name"></strong><span id="file-meta"></span></div>
+        </div>
+        <p class="hint pad">Looks for fake file types, programs hidden after a picture ends, commands in photo information, and UPI / phishing QR codes &mdash; all in one drop.</p>
+      </div>
+
+      <div class="panel" id="panel-message" role="tabpanel" aria-labelledby="tab-message" hidden>
+        <form id="form-message" autocomplete="off">
+          <div class="input-row between">
+            <label class="field-label" for="msg-input">Paste the email, SMS, or what the caller asked you to do</label>
+            <select id="msg-channel" aria-label="Where did it come from?">
+              <option value="sms">SMS</option>
+              <option value="email">Email</option>
+              <option value="call">Phone call script</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <textarea id="msg-input" rows="7" maxlength="20000" spellcheck="false" placeholder="e.g. &quot;Dear customer, your KYC is expired. Update now at http://... or call 98xxxxxx&quot;" required></textarea>
+          <div class="input-row between">
+            <span class="hint" id="msg-count">0 / 20,000</span>
+            <button class="btn primary" type="submit">Check message</button>
+          </div>
+          <div class="chips">
+            <span class="chips-label">Try:</span>
+            <button type="button" class="chip" data-sample="kyc">KYC / call-back SMS</button>
+            <button type="button" class="chip" data-sample="arrest">&ldquo;Digital arrest&rdquo; call</button>
+            <button type="button" class="chip" data-sample="parcel">Parcel fee</button>
+            <button type="button" class="chip" data-sample="ok">Genuine OTP SMS</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <div class="sr-only" id="live" role="status" aria-live="polite"></div>
+    <div id="error" class="notice error" role="alert" hidden></div>
+    <div id="busy" class="busy" hidden><i class="spinner"></i><span>Checking&hellip;</span></div>
+
+    <section class="verdict" id="verdict" hidden aria-labelledby="v-category">
+      <div class="verdict-head">
+        <span class="badge" id="v-badge">Low risk</span>
+        <div>
+          <h2 id="v-category">Safe / Low Risk</h2>
+          <span class="score" id="v-score"></span>
+        </div>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="v-meter"></i></div>
+      <div class="emergency" id="v-emergency" hidden>
+        <strong>If you already paid, shared a PIN/OTP, or installed something:</strong>
+        <span>call your bank now, then report it on <b>1930</b> (National Cyber Crime Helpline) or at <b>cybercrime.gov.in</b>.</span>
+      </div>
+      <p class="summary" id="v-summary"></p>
+      <div class="cols">
+        <div><h3>What could go wrong</h3><ul id="v-risks"></ul></div>
+        <div><h3>What to do</h3><ol id="v-actions"></ol></div>
+      </div>
+      <div id="v-extra"></div>
+      <details class="drawer" id="v-tech">
+        <summary>Technical Forensics</summary>
+        <div id="v-tech-body"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>SafeLink runs on your own computer. Checks are processed in memory and never stored; logs hide links&rsquo; query strings, tokens, PINs and OTPs. This is an automated aid, not a guarantee &mdash; when in doubt, call your bank on the number printed on your card, or dial <b>1930</b>.</p>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# SafeLink Phase 1 - runtime dependencies
+# Python 3.10+ required.
+
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+python-multipart>=0.0.9          # needed by FastAPI for file uploads
+pydantic>=2.7,<3.0
+
+# QR decoding
+# Use the headless build on servers (no GUI libs needed). Install ONLY ONE of
+# opencv-python / opencv-python-headless in an environment, never both.
+opencv-python-headless>=4.9,<5.0
+numpy>=1.26
+pyzbar>=0.1.9                    # also needs the system library libzbar (see README notes below)
+
+# Fuzzy matching for look-alike UPI handles
+rapidfuzz>=3.6,<4.0
+
+# Domain forensics
+python-whois>=0.9.4,<1.0         # import name is `whois`; do NOT install the unrelated "whois" package
+httpx>=0.27,<1.0                 # safe redirect expansion
+tldextract>=5.1                  # registered-domain extraction (bundled suffix list, no network needed)
+cryptography>=42.0               # parse TLS certificates even when they fail validation
+
+# Phase 2 - isolated browser sandbox (optional: only needed when SAFELINK_SANDBOX_ENABLED=1)
+# After installing run once:  python -m playwright install chromium
+playwright>=1.48,<2.0
+
+# Version checks in app/security_updates.py
+packaging>=23.0
+
+# System packages (not pip):
+#   Debian/Ubuntu : sudo apt-get install -y libzbar0
+#   macOS (brew)  : brew install zbar
+#   Windows       : pyzbar wheels bundle zbar; nothing extra needed

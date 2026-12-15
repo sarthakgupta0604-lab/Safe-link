@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "SafeLink Protection",
+  "version": "1.0.0",
+  "description": "Automatically checks the links you open and the files you download against your own local SafeLink server. Nothing leaves your computer.",
+  "minimum_chrome_version": "110",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "SafeLink",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": false }
+  ],
+  "permissions": ["storage", "downloads", "notifications", "webNavigation", "tabs"],
+  "host_permissions": ["http://127.0.0.1:8000/*"],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

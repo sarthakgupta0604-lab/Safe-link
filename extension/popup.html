@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeLink</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="30" height="30">
+    <span class="wordmark">Safe<span>Link</span></span>
+    <span class="chip" id="server" data-state="checking">Checking&hellip;</span>
+  </header>
+
+  <label class="switch">
+    <input type="checkbox" id="auto" checked>
+    <span class="track"><i></i></span>
+    <span class="switch-text"><strong id="auto-title">Automatic protection is on</strong><small id="auto-sub">Links, pages and downloads are checked in the background.</small></span>
+  </label>
+
+  <section class="card" id="current" data-level="none">
+    <div class="card-head"><span class="badge" id="badge">&ndash;</span><strong id="category">This page</strong></div>
+    <p id="summary">Open a website to see its verdict here.</p>
+  </section>
+
+  <p class="help" id="help" hidden>SafeLink isn't running. Start it on this computer with <code>python -m app</code>, then reopen this popup.</p>
+
+  <div class="actions">
+    <button id="open-app" class="primary">Open SafeLink</button>
+    <button id="open-report" disabled>Full report for this page</button>
+  </div>
+  <p class="foot">Checks go only to your own computer (127.0.0.1). Nothing is stored.</p>
+  <script src="popup.js"></script>
+</body>
+</html>
