@@ -1,4 +1,4 @@
-# SafeLink (Phase 4)
+# SafeLink 
 
 Check a link, a photo/file, or a suspicious message **before** you click, scan or pay. Everything is processed in memory and never stored.
 
