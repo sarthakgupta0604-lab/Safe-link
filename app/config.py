@@ -88,6 +88,7 @@ class Settings:
     max_message_body_bytes: int = 96 * 1024    # 20,000 characters of text, even at 4 bytes each, plus JSON overhead
     cors_origins: tuple[str, ...] = ()
     ai_triage: bool = False                    # informational; app/triage.py reads the same variable itself
+    public_web: bool = False                   # allow public browser traffic when SAFELINK_PUBLIC_WEB=1
 
     @property
     def is_local(self) -> bool:
@@ -123,4 +124,5 @@ class Settings:
             owner_rate_limit_per_minute=_env_int(env, "SAFELINK_OWNER_RATE_LIMIT", 10),
             cors_origins=_env_origins(env, "SAFELINK_CORS_ORIGINS"),
             ai_triage=_env_flag(env, "SAFELINK_AI_TRIAGE"),
+            public_web=_env_flag(env, "SAFELINK_PUBLIC_WEB"),
         )

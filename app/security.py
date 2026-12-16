@@ -171,6 +171,8 @@ class AccessGuard:
 
     def _authorize(self, request: Request, limiter: RateLimiter) -> None:
         client = self._throttle(request, limiter)
+        if self.settings.public_web:
+            return
         key = self.settings.api_key
         if key:
             supplied = request.headers.get("x-api-key", "")
@@ -322,10 +324,11 @@ class OriginHostGuardMiddleware:
                 await _send_json_error(send, 403, "Forbidden.")
                 return
         origin = self._header(scope, b"origin")
-        if origin and not self._origin_allowed(origin, host, scope.get("scheme", "http")):
+        forwarded_proto = self._header(scope, b"x-forwarded-proto").split(",", 1)[0].strip().lower()
+        effective_scheme = forwarded_proto if forwarded_proto in {"http", "https"} else scope.get("scheme", "http")
+        if origin and not self._origin_allowed(origin, host, effective_scheme):
             await _send_json_error(send, 403, "Forbidden.")
             return
-        await self.app(scope, receive, send)
 
 
 UI_CSP = (b"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
