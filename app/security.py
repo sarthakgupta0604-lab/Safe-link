@@ -209,6 +209,11 @@ class AccessGuard:
 # --------------------------------------------------------------------------
 # ASGI middleware
 # --------------------------------------------------------------------------
+UI_CSP = (b"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+          b"connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+API_CSP = b"default-src 'none'; frame-ancestors 'none'"
+
+
 async def _send_json_error(send, status: int, detail: str, close: bool = False) -> None:
     body = ('{"detail":"%s"}' % detail).encode("ascii")
     headers = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]
@@ -290,12 +295,22 @@ class BodySizeLimitMiddleware:
 class OriginHostGuardMiddleware:
     """Reject cross-origin browser requests and non-loopback Host headers unless public_web is enabled."""
 
-    def __init__(self, app, extra_origins: tuple[str, ...] = (), public_web: bool = False):
+    def __init__(
+        self,
+        app,
+        settings: Settings | None = None,
+        extra_origins=(),
+        public_web: bool | None = None,
+        check_host: bool | None = None,
+        **kwargs,
+    ):
+        settings = settings or Settings.from_env()
         self.app = app
-        self.extra = {o.rstrip("/") for o in extra_origins if o}
-        self.public_web = public_web
-        self.check_host = not public_web
-
+        all_origins = list(settings.cors_origins) + list(extra_origins or ())
+        self.extra = {o.rstrip("/") for o in all_origins if o}
+        effective_public_web = settings.public_web if public_web is None else bool(public_web)
+        default_check_host = settings.is_local and not settings.api_key and not effective_public_web
+        self.check_host = default_check_host if check_host is None else bool(check_host)
     @staticmethod
     def _header(scope, name: bytes) -> str:
         for key, value in scope.get("headers", []):
@@ -325,6 +340,8 @@ class OriginHostGuardMiddleware:
             await _send_json_error(send, 403, "Forbidden.")
             return
         await self.app(scope, receive, send)
+
+
 class SecurityHeadersMiddleware:
     """Add conservative response headers to EVERY response (including errors).
 
@@ -381,5 +398,6 @@ def install_middleware(app, settings: Settings, ui_paths: Iterable[str] = ()) ->
                        allow_origin_regex=EXTENSION_ORIGIN_RE.pattern,
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-API-Key", "X-Filename"],
                        allow_credentials=False, max_age=600)
-    app.add_middleware(OriginHostGuardMiddleware, settings=settings)
+    app.add_middleware(OriginHostGuardMiddleware, extra_origins=settings.cors_origins,
+                       public_web=settings.public_web, check_host=settings.is_local)
     app.add_middleware(SecurityHeadersMiddleware, settings=settings, ui_paths=ui_paths)
