@@ -288,18 +288,13 @@ class BodySizeLimitMiddleware:
 
 
 class OriginHostGuardMiddleware:
-    """Browser-facing request rules (runs before routing).
+    """Reject cross-origin browser requests and non-loopback Host headers unless public_web is enabled."""
 
-    * Origin: a request that carries an ``Origin`` header is accepted only when it is the app's own origin
-      (same scheme + Host), a ``chrome-extension://`` origin (Chrome / Edge), or listed in SAFELINK_CORS_ORIGINS.
-      Any other web page (including ``null`` origins) gets 403, so a random website cannot drive the local API.
-    * Host: with no API key in local mode only loopback host names are served, which defeats DNS rebinding.
-    """
-
-    def __init__(self, app, settings: Settings):
+    def __init__(self, app, extra_origins: tuple[str, ...] = (), public_web: bool = False):
         self.app = app
-        self.extra = frozenset(settings.cors_origins)
-        self.check_host = settings.is_local and not settings.api_key
+        self.extra = {o.rstrip("/") for o in extra_origins if o}
+        self.public_web = public_web
+        self.check_host = not public_web
 
     @staticmethod
     def _header(scope, name: bytes) -> str:
@@ -329,13 +324,7 @@ class OriginHostGuardMiddleware:
         if origin and not self._origin_allowed(origin, host, effective_scheme):
             await _send_json_error(send, 403, "Forbidden.")
             return
-
-
-UI_CSP = (b"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
-          b"connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-API_CSP = b"default-src 'none'; frame-ancestors 'none'"
-
-
+        await self.app(scope, receive, send)
 class SecurityHeadersMiddleware:
     """Add conservative response headers to EVERY response (including errors).
 
