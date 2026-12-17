@@ -1,5 +1,4 @@
-﻿git --version
-cd "C:\Users\sarth\OneDrive\Documents\SAFE LINK\safelink-phase4\safelink"(() => {
+(() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const MAX_FILE = 5 * 1024 * 1024;
