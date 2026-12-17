@@ -209,6 +209,11 @@ class AccessGuard:
 # --------------------------------------------------------------------------
 # ASGI middleware
 # --------------------------------------------------------------------------
+UI_CSP = (b"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+          b"connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+API_CSP = b"default-src 'none'; frame-ancestors 'none'"
+
+
 async def _send_json_error(send, status: int, detail: str, close: bool = False) -> None:
     body = ('{"detail":"%s"}' % detail).encode("ascii")
     headers = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]
