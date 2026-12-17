@@ -290,12 +290,12 @@ class BodySizeLimitMiddleware:
 class OriginHostGuardMiddleware:
     """Reject cross-origin browser requests and non-loopback Host headers unless public_web is enabled."""
 
-   def __init__(
+    def __init__(
         self,
         app,
         settings: Settings | None = None,
         extra_origins: tuple[str, ...] = (),
-        public_web: bool = False,w
+        public_web: bool = False,
     ):
         self.app = app
         if settings is not None:
