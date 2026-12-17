@@ -1,4 +1,5 @@
-﻿(() => {
+﻿git --version
+cd "C:\Users\sarth\OneDrive\Documents\SAFE LINK\safelink-phase4\safelink"(() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const MAX_FILE = 5 * 1024 * 1024;
@@ -83,7 +84,7 @@
       try { body = await r.json(); } catch {}
       if (r.ok) return body;
       if (r.status === 429) showError(`Too many checks in a short time. Please wait ${r.headers.get("Retry-After") || "a few"} seconds and try again.`);
-      else if (r.status === 401 || r.status === 403 || r.status === 503) showError("This SafeLink server needs an access key or is not set up for this device. If you run it yourself, start it with python -m app on this computer.");
+      else if (r.status === 401 || r.status === 403 || r.status === 503) showError("This SafeLink server is temporarily unavailable or restricted. Please try again shortly.");
       else if (r.status === 413) showError("That is too large to check (limit 5 MB for files).");
       else if (r.status === 422 || r.status === 400) {
         const d = body && body.detail;
